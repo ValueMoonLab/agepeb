@@ -1,0 +1,17 @@
+{
+  "file": "proofs/mo-72039.lean",
+  "type": "proof",
+  "problem": "mo-72039",
+  "ok": true,
+  "kind": "open",
+  "polarity": "proof",
+  "theorem": "OMA.solution",
+  "imports": "OMAStatements.S_mo_72039",
+  "errors": [],
+  "target": "type_of% @OMA.S_mo_72039.main",
+  "decl": "OMA.S_mo_72039.main",
+  "prerequisite": "statements/mo-72039.lean",
+  "verdict": "accepted",
+  "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+  "log": "OMA_AUDIT_b7d6e89581d0dbfcb594da41bac91fb9\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+}
