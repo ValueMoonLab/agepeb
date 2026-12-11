@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 768" width="768" height="768">
+  <!-- AGEPEB 源砾 — bilingual logo poster, palette sampled from reference -->
+  <rect width="768" height="768" fill="#f3efe4"/>
+
+  <!-- faint layout guides -->
+  <g stroke="#d2d5cc" stroke-width="1">
+    <line x1="84" y1="0" x2="84" y2="768"/>
+    <line x1="684" y1="0" x2="684" y2="768"/>
+    <line x1="0" y1="612" x2="768" y2="612"/>
+    <line x1="0" y1="712" x2="768" y2="712"/>
+  </g>
+
+  <!-- cairn -->
+  <g>
+    <!-- base boulder -->
+    <path d="M268 366 Q268 322 384 318 Q500 322 500 366 Q500 396 384 398 Q268 396 268 366 Z" fill="#283030"/>
+    <!-- wide flat stone -->
+    <ellipse cx="384" cy="292" rx="88" ry="30" fill="#4b5550" transform="rotate(-3 384 292)"/>
+    <!-- mid stone -->
+    <ellipse cx="384" cy="238" rx="56" ry="24" fill="#6f8982" transform="rotate(2 384 238)"/>
+    <!-- central network stone (upright oval) -->
+    <ellipse cx="384" cy="168" rx="52" ry="62" fill="#4b5550"/>
+    <!-- top pebble -->
+    <ellipse cx="384" cy="84" rx="34" ry="20" fill="#283030" transform="rotate(-4 384 84)"/>
+    <!-- cap stone -->
+    <ellipse cx="384" cy="52" rx="20" ry="12" fill="#6f8982"/>
+
+    <!-- constellation network on the central stone -->
+    <g stroke="#f3efe4" stroke-width="1.6" fill="none" opacity="0.92">
+      <path d="M366 132 L384 148 L372 170 L390 192 L406 176 L384 148"/>
+      <path d="M372 170 L356 186"/>
+      <path d="M406 176 L410 152 L384 148"/>
+    </g>
+    <g fill="#f3efe4">
+      <circle cx="366" cy="132" r="3.4"/>
+      <circle cx="384" cy="148" r="4.4"/>
+      <circle cx="372" cy="170" r="3.4"/>
+      <circle cx="390" cy="192" r="3.4"/>
+      <circle cx="406" cy="176" r="3.9"/>
+      <circle cx="356" cy="186" r="2.8"/>
+      <circle cx="410" cy="152" r="2.8"/>
+    </g>
+  </g>
+
+  <!-- wordmark CN -->
+  <text x="384" y="508" text-anchor="middle" fill="#283030"
+        font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei',sans-serif"
+        font-size="104" font-weight="900" letter-spacing="10">源砾</text>
+
+  <!-- wordmark EN -->
+  <text x="384" y="568" text-anchor="middle" fill="#283030"
+        font-family="'Helvetica Neue',Arial,sans-serif"
+        font-size="46" font-weight="700" letter-spacing="14">AGEPEB</text>
+
+  <!-- bilingual tagline -->
+  <text x="384" y="646" text-anchor="middle" fill="#4b5550"
+        font-family="'Noto Sans SC','Microsoft YaHei',sans-serif"
+        font-size="27" font-weight="500" letter-spacing="6">自托管科研底座</text>
+  <text x="384" y="682" text-anchor="middle" fill="#6f8982"
+        font-family="'Helvetica Neue',Arial,sans-serif"
+        font-size="19" font-weight="500" letter-spacing="2.5">Science on your ground.</text>
+
+  <!-- URL with corner marks -->
+  <g stroke="#5da493" stroke-width="2" fill="none">
+    <path d="M268 722 h-14 v14"/>
+    <path d="M500 722 h14 v14"/>
+    <path d="M268 754 h-14 v-14"/>
+    <path d="M500 754 h14 v-14"/>
+  </g>
+  <text x="384" y="747" text-anchor="middle" fill="#5da493"
+        font-family="'Helvetica Neue',Arial,sans-serif"
+        font-size="22" font-weight="600" letter-spacing="3">agepeb.org</text>
+</svg>
