@@ -6,7 +6,7 @@
 
 **Science on your ground. 让科研跑在自己的地上。**
 
-**首个开源、人人可用的智能科研平台 —— 开源版**
+**基石智研：开源主权智能科研平台**
 
 [MIT](LICENSE) · [agepeb.org](https://agepeb.org) · [Issues](https://github.com/ValueMoonLab/agepeb/issues)
 
@@ -122,7 +122,7 @@ CONTRIBUTING.md             贡献约定（单一维护者，慢而稳的节奏�
 <details>
 <summary><b>English summary</b></summary>
 
-**AGEPEB (源砾)** — positioned as the first open-source intelligent research platform anyone can run: AI drafts, the Lean 4 kernel judges, a dated ledger keeps the receipts. Verification and the ledger run entirely on your hardware.
+**AGEPEB (源砾)** — *cornerstone research*: an open-source, **sovereign** intelligent research platform anyone can run — your stack, your hardware, your verdicts. AI drafts, the Lean 4 kernel judges, a dated ledger keeps the receipts. Verification and the ledger run entirely on your hardware.
 
 - **Machine-checked verdicts**: submissions are rejected for `sorry` (surfacing as `sorryAx`), `native_decide` (`Lean.ofReduceBool`), or any axiom beyond `propext, Classical.choice, Quot.sound`. The kernel judges *proof ⇄ statement*; whether a statement faithfully renders the original problem is reviewed by humans — we don't pretend otherwise.
 - **Adversarial-grade checker**: the statement guard (root-namespace re-elaboration) and the nonce-sealed axiom report live in `scripts/check.sh`; infra-fault amnesty in the checker; stale-verdict downgrade in the `solve.sh` driver. A hardened fork of upstream `tools/check.sh`, now public.
