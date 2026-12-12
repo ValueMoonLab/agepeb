@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="docs/assets/agepeb-logo.png" width="220" alt="AGEPEB 源砾 logo">
-
 # AGEPEB（源砾）
 
 **Science on your ground. 让科研跑在自己的地上。**
