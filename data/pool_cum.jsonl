@@ -1,0 +1,63 @@
+{"id": "oeis-a227804", "file": "wo20cg5/oeis-a227804.lean", "compile": "PASS", "attempts": 2, "errors": 0}
+{"id": "oeis-a228012", "file": "wo20cg5/oeis-a228012.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a228016", "file": "wo20cg5/oeis-a228016.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a164004", "file": "/root/qora_pack/r4/wo20c2/oeis-a164004.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a270082", "file": "wo20cg16/oeis-a270082.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a270085", "file": "wo20cg16/oeis-a270085.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a253778", "file": "/root/qora_pack/r4/wo20cg9/oeis-a253778.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a253779", "file": "/root/qora_pack/r4/wo20cg9/oeis-a253779.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a260878", "file": "/root/qora_pack/r4/wo20cg9/oeis-a260878.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a155456", "file": "oeis-a155456.lean", "compile": "PASS", "attempts": 2, "errors": 0}
+{"id": "oeis-a158623", "file": "oeis-a158623.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a159619", "file": "oeis-a159619.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a267877", "file": "/root/qora_pack/r4/wo20cg13/oeis-a267877.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a267882", "file": "/root/qora_pack/r4/wo20cg13/oeis-a267882.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a268150", "file": "/root/qora_pack/r4/wo20cg13/oeis-a268150.lean", "compile": "PASS", "attempts": 2, "errors": 0}
+{"id": "oeis-a264797", "file": "oeis-a264797.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a266595", "file": "oeis-a266595.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a267588", "file": "oeis-a267588.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a269304", "file": "oeis-a269304.lean", "compile": "PASS", "attempts": 2, "errors": 0}
+{"id": "oeis-a269782", "file": "oeis-a269782.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a269876", "file": "oeis-a269876.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a232890", "file": "oeis-a232890.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a238208", "file": "oeis-a238208.lean", "compile": "PASS", "attempts": 2, "errors": 0}
+{"id": "oeis-a241023", "file": "oeis-a241023.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a269906", "nl_text": "A269906: Number of active (ON, black) cells in n-th stage of growth of two-dimensional cellular automaton defined by \"Rule 1\". Conjectures from Colin Barker, Mar 08 2016: a(n) = (-3+5(-1)^n-4(-1+(-1)^n)n-4(-1+(-1)^n)n^2)/2. a(n) = 1 for n even. a(n) = 4n^2+4n-4 for n odd. a(n) = 3a(n-2)-3a(n-4)+a(n-6) for n>5.", "lean_statement": "import Mathlib\n\ndef rule1Cells (n : ℕ) : ℤ :=\n  ((-3 : ℤ) + 5 * (-1 : ℤ) ^ n\n    - 4 * (-1 + (-1 : ℤ) ^ n) * (n : ℤ)\n    - 4 * (-1 + (-1 : ℤ) ^ n) * (n : ℤ) ^ 2) / 2\n\n/-- ORIGINAL: A269906 - Number of active (ON, black) cells in n-th stage of growth of two-dimensional cellular automaton defined by \"Rule 1\". Conjectures from Colin Barker, Mar 08 2016: a(n) = (-3+5(-1)^n-4(-1+(-1)^n)n-4(-1+(-1)^n)n^2)/2. a(n) = 1 for n even. a(n) = 4n^2+4n-4 for n odd. a(n) = 3a(n-2)-3a(n-4)+a(n-6) for n>5. -/\ntheorem omo_oeis_a269906 :\n    (∀ n : ℕ, n % 2 = 0 → rule1Cells n = 1) ∧\n    (∀ n : ℕ, n % 2 = 1 → rule1Cells n = 4 * (n : ℤ) ^ 2 + 4 * (n : ℤ) - 4) ∧\n    (∀ n : ℕ, n > 5 → rule1Cells n = 3 * rule1Cells (n - 2)\n        - 3 * rule1Cells (n - 4) + rule1Cells (n - 6)) := by\n  sorry\n", "compile": "PASS", "attempts": 1, "stdout_excerpt": "warning: mathlib: repository '/vol3/1000/qora-science/formal-conjectures/.lake/packages/mathlib' has local changes\nwarning: batteries: repository '/vol3/1000/qora-science/formal-conjectures/.lake/packages/batteries' has local changes\n/tmp/omo_oeis_a269906.lean:9:8: warning: declaration uses `sorry`"}
+{"id": "oeis-a269910", "nl_text": "A269910: Number of active (ON, black) cells in n-th stage of growth of two-dimensional cellular automaton defined by \"Rule 3\". Conjectures from Colin Barker, Mar 08 2016: a(n) = (-1+2(-1)^n-2(-1+(-1)^n)n-2(-1+(-1)^n)n^2). a(n) = 1 for n even. a(n) = 4n^2+4n-3 for n odd. a(n) = 3a(n-2)-3a(n-4)+a(n-6) for n>5.", "lean_statement": "import Mathlib\n\ndef rule3Cells (n : ℕ) : ℤ :=\n  (-1 : ℤ) + 2 * (-1 : ℤ) ^ n\n    - 2 * (-1 + (-1 : ℤ) ^ n) * (n : ℤ)\n    - 2 * (-1 + (-1 : ℤ) ^ n) * (n : ℤ) ^ 2\n\n/-- ORIGINAL: A269910 - Number of active (ON, black) cells in n-th stage of growth of two-dimensional cellular automaton defined by \"Rule 3\". Conjectures from Colin Barker, Mar 08 2016: a(n) = (-1+2(-1)^n-2(-1+(-1)^n)n-2(-1+(-1)^n)n^2). a(n) = 1 for n even. a(n) = 4n^2+4n-3 for n odd. a(n) = 3a(n-2)-3a(n-4)+a(n-6) for n>5. -/\ntheorem omo_oeis_a269910 :\n    (∀ n : ℕ, n % 2 = 0 → rule3Cells n = 1) ∧\n    (∀ n : ℕ, n % 2 = 1 → rule3Cells n = 4 * (n : ℤ) ^ 2 + 4 * (n : ℤ) - 3) ∧\n    (∀ n : ℕ, n > 5 → rule3Cells n = 3 * rule3Cells (n - 2)\n        - 3 * rule3Cells (n - 4) + rule3Cells (n - 6)) := by\n  sorry\n", "compile": "PASS", "attempts": 1, "stdout_excerpt": "warning: mathlib: repository '/vol3/1000/qora-science/formal-conjectures/.lake/packages/mathlib' has local changes\nwarning: batteries: repository '/vol3/1000/qora-science/formal-conjectures/.lake/packages/batteries' has local changes\n/tmp/omo_oeis_a269910.lean:9:8: warning: declaration uses `sorry`"}
+{"id": "oeis-a270006", "nl_text": "A270006: Number of active (ON, black) cells in n-th stage of growth of two-dimensional cellular automaton defined by \"Rule 5\". Conjectures from Colin Barker, Mar 09 2016: a(n) = (1-(-1)^n)(2n+1)^2/2 for n>1. a(n) = 0 for n>1 and even. a(n) = (2n+1)^2 for n>1 and odd. a(n) = 3a(n-2)-3a(n-4)+a(n-6) for n>7.", "lean_statement": "import Mathlib\n\ndef rule5Cells (n : ℕ) : ℤ :=\n  ((1 - (-1 : ℤ) ^ n) * (2 * (n : ℤ) + 1) ^ 2) / 2\n\n/-- ORIGINAL: A270006 - Number of active (ON, black) cells in n-th stage of growth of two-dimensional cellular automaton defined by \"Rule 5\". Conjectures from Colin Barker, Mar 09 2016: a(n) = (1-(-1)^n)(2n+1)^2/2 for n>1. a(n) = 0 for n>1 and even. a(n) = (2n+1)^2 for n>1 and odd. a(n) = 3a(n-2)-3a(n-4)+a(n-6) for n>7. -/\ntheorem omo_oeis_a270006 :\n    (∀ n : ℕ, n > 1 → n % 2 = 0 → rule5Cells n = 0) ∧\n    (∀ n : ℕ, n > 1 → n % 2 = 1 → rule5Cells n = (2 * (n : ℤ) + 1) ^ 2) ∧\n    (∀ n : ℕ, n > 7 → rule5Cells n = 3 * rule5Cells (n - 2)\n        - 3 * rule5Cells (n - 4) + rule5Cells (n - 6)) := by\n  sorry\n", "compile": "PASS", "attempts": 1, "stdout_excerpt": "warning: mathlib: repository '/vol3/1000/qora-science/formal-conjectures/.lake/packages/mathlib' has local changes\nwarning: batteries: repository '/vol3/1000/qora-science/formal-conjectures/.lake/packages/batteries' has local changes\n/tmp/omo_oeis_a270006.lean:7:8: warning: declaration uses `sorry`"}
+{"id": "oeis-a163250", "file": "/root/qora_pack/r4/wo20cf2/oeis-a163250.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a175243", "file": "/root/qora_pack/r4/wo20cf2/oeis-a175243.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a177356", "file": "/root/qora_pack/r4/wo20cf2/oeis-a177356.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a190154", "file": "/root/qora_pack/r4/wo20cf4/oeis-a190154.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a195204", "file": "/root/qora_pack/r4/wo20cf4/oeis-a195204.lean", "compile": "PASS", "attempts": 2, "errors": 0}
+{"id": "oeis-a180486", "file": "/root/qora_pack/r4/wo20cf3/oeis-a180486.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a182755", "file": "/root/qora_pack/r4/wo20cf3/oeis-a182755.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a185410", "file": "wo20cg2/oeis-a185410.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a195205", "file": "wo20cg2/oeis-a195205.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a195673", "file": "wo20cg2/oeis-a195673.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a230089", "file": "wo20cg6/oeis-a230089.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a229451", "file": "wo20cg6/oeis-a229451.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a232868", "file": "wo20cg6/oeis-a232868.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a270008", "file": "wo20cg15/oeis-a270008.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a270013", "file": "wo20cg15/oeis-a270013.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a270079", "file": "wo20cg15/oeis-a270079.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a211438", "file": "wo20cf6/oeis-a211438.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a215594", "file": "wo20cf6/oeis-a215594.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a223906", "file": "wo20cf6/oeis-a223906.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a242448", "file": "/root/qora_pack/r4/wo20cg8/oeis-a242448.lean", "compile": "PASS", "attempts": 2, "errors": 0}
+{"id": "oeis-a248121", "file": "/root/qora_pack/r4/wo20cg8/oeis-a248121.lean", "compile": "PASS", "attempts": 3, "errors": 0}
+{"id": "oeis-a249056", "file": "/root/qora_pack/r4/wo20cg8/oeis-a249056.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a261954", "file": "wo20cg10/oeis-a261954.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a262922", "file": "wo20cg10/oeis-a262922.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a263843", "file": "wo20cg10/oeis-a263843.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a267589", "file": "oeis-a267589.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a267840", "file": "oeis-a267840.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a267876", "file": "oeis-a267876.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a225147", "file": "/root/qora_pack/r4/wo20cg4/oeis-a225147.lean", "compile": "PASS", "attempts": 3, "errors": 0}
+{"id": "oeis-a152920", "file": "lean/omo_oeis_a152920.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a154808", "file": "lean/omo_oeis_a154808.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a200218", "file": "oeis-a200218.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a207433", "file": "oeis-a207433.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a224868", "file": "oeis-a224868.lean", "compile": "PASS", "attempts": 1, "errors": 0}
+{"id": "oeis-a227018", "compile": "timeout", "attempts": 2, "errors": null, "note": "25min box cap x2 waves (R4G g-slice + R4H), incomplete not failed"}
+{"id": "oeis-a227728", "compile": "timeout", "attempts": 2, "errors": null, "note": "25min box cap x2 waves (R4G g-slice + R4H), incomplete not failed"}

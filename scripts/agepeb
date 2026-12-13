@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# AGEPEB v1 CLI skeleton: doctor / check / submit.
+# No unguarded pipelines: if a pipeline is ever added, capture `${PIPESTATUS[0]}` (or the full
+# `${PIPESTATUS[@]}`) on the immediate next line and act on the rc.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCHEMA_DIR="${SCRIPT_DIR}/../schema"
+
+usage() {
+  printf '%s\n' \
+    "usage:" \
+    "  $(basename "$0") doctor                 # JSON probe (verdict pass|fail)" \
+    "  $(basename "$0") check <file.lean> [pkg]  # lake env lean, rc passthrough" \
+    "  $(basename "$0") submit <claim.json> [out]  # validate, write formalization.yaml" >&2
+  exit 2
+}
+
+die() {
+  printf 'agepeb: %s\n' "$*" >&2
+  exit 1
+}
+
+json_escape() {
+  local s=${1-}
+  s=${s//\\/\\\\}
+  s=${s//\"/\\\"}
+  s=${s//$'\n'/\\n}
+  s=${s//$'\r'/\\r}
+  s=${s//$'\t'/\\t}
+  printf '%s' "$s"
+}
+
+cmd_doctor() {
+  lake_found=false
+  lake_path="unknown"
+  if command -v lake >/dev/null 2>&1; then
+    lake_path="$(json_escape "$(command -v lake)")"
+    lake_found=true
+  fi
+
+  math_path="${MATHLIB_CACHE:-}"
+  if [ -z "$math_path" ]; then
+    math_path="${HOME:-}/.cache/mathlib"
+  fi
+  math_du_mb="unknown"
+  if [ -n "$math_path" ] && [ -d "$math_path" ]; then
+    if du_out="$(du -sm -- "$math_path" 2>/dev/null)"; then
+      if read -r math_du_mb _ <<<"$du_out"; then
+        :
+      else
+        math_du_mb="unknown"
+      fi
+    else
+      math_du_mb="unknown"
+    fi
+  fi
+
+  df_out="unknown"
+  if out="$(df -m 2>/dev/null)"; then
+    df_out="$(json_escape "$out")"
+  fi
+
+  free_out="unknown"
+  if out="$(free -m 2>/dev/null)"; then
+    free_out="$(json_escape "$out")"
+  fi
+
+  net="unknown"
+  if command -v curl >/dev/null 2>&1; then
+    if curl -m 5 -fsS -o /dev/null 'https://github.com' >/dev/null 2>&1; then
+      net="overseas"
+    elif curl -m 5 -fsS -o /dev/null 'https://ghfast.top' >/dev/null 2>&1; then
+      net="mainland"
+    else
+      net="unknown"
+    fi
+  fi
+
+  verdict="pass"
+  if [ "$lake_found" = false ]; then
+    verdict="fail"
+  fi
+
+  printf '{"lake":"%s","lake_found":%s,"mathlib_cache":{"path":"%s","du_mb":"%s"},"df_m":"%s","free_m":"%s","network":"%s","verdict":"%s"}\n' \
+    "$lake_path" "$lake_found" "$(json_escape "$math_path")" "$math_du_mb" "$df_out" "$free_out" "$net" "$verdict"
+
+  if [ "$verdict" = "fail" ]; then
+    return 1
+  fi
+  return 0
+}
+
+cmd_check() {
+  [ $# -ge 1 ] || usage
+  local lean_file="$1"
+  local repo="${2:-${FC_REPO:-}}"
+  [ -n "$repo" ] || die "check: no repo (pass <pkg> or set FC_REPO)"
+  [ -d "$repo" ] || die "check: repo not a directory: $repo"
+  cd "$repo"
+  set +e
+  lake env lean "$lean_file"
+  local rc=$?
+  set -e
+  exit "$rc"
+}
+
+cmd_submit() {
+  [ $# -ge 1 ] || usage
+  local claim="$1"
+  local out="${2:-formalization.yaml}"
+  [ -f "$claim" ] || die "submit: claim file not found: $claim"
+  [ -f "$SCHEMA_DIR/claim.schema.json" ] || die "submit: schema missing: $SCHEMA_DIR/claim.schema.json"
+  [ -f "$SCHEMA_DIR/validate.py" ] || die "submit: validator missing: $SCHEMA_DIR/validate.py"
+
+  set +e
+  python3 "$SCHEMA_DIR/validate.py" "$SCHEMA_DIR/claim.schema.json" "$claim"
+  local validate_rc=$?
+  set -e
+  if [ "$validate_rc" -ne 0 ]; then
+    printf 'agepeb: submit: validation failed (rc=%s); see field errors above\n' "$validate_rc" >&2
+    exit "$validate_rc"
+  fi
+
+  set +e
+  python3 - "$claim" "$out" <<'PY'
+import json
+import sys
+
+claim_path, out_path = sys.argv[1], sys.argv[2]
+with open(claim_path, "r", encoding="utf-8") as f:
+    data = json.load(f)
+with open(out_path, "w", encoding="utf-8") as f:
+    json.dump(data, f, ensure_ascii=False, indent=2)
+    f.write("\n")
+print("formalization.yaml written: {}".format(out_path))
+PY
+  local dump_rc=$?
+  set -e
+  if [ "$dump_rc" -ne 0 ]; then
+    printf 'agepeb: submit: failed to serialize claim (rc=%s)\n' "$dump_rc" >&2
+    exit "$dump_rc"
+  fi
+}
+
+case "${1:-}" in
+  doctor)
+    cmd_doctor
+    exit $?
+    ;;
+  check)
+    shift
+    cmd_check "$@"
+    ;;
+  submit)
+    shift
+    cmd_submit "$@"
+    ;;
+  *)
+    usage
+    ;;
+esac

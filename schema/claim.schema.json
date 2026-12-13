@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://qora.local/release_v1/schema/claim.schema.json",
+  "title": "AGEPEB v1 claim (formalization.yaml v0.4 superset)",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "稳定题目/claim 标识，例如 oeis-a227804"
+    },
+    "lean_statement": {
+      "type": "string",
+      "description": "Lean 4 命题语句"
+    },
+    "file": {
+      "type": "string",
+      "description": "承载该 claim 的 .lean 文件路径"
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["compile", "axioms"],
+      "properties": {
+        "compile": {
+          "type": "string",
+          "enum": ["pass", "fail", "timeout"]
+        },
+        "axioms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "由 .olean/lake env lean 机_stamp_ 的标准公理清单"
+        }
+      }
+    },
+    "non_vacuity": {
+      "type": "string",
+      "description": "反真空/非退化见证说明，避免绿但空转的假形式化"
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "求解尝试次数，>=1"
+    },
+    "errors": {
+      "type": ["integer", "null"],
+      "description": "错误计数；可缺省"
+    },
+    "carrier": {
+      "type": "string",
+      "description": "载体/载体检索键，用于重库防撞"
+    },
+    "source": {
+      "type": "string",
+      "description": "来源（paper/oeis/arXiv 或其他）"
+    }
+  },
+  "required": [
+    "id",
+    "lean_statement",
+    "file",
+    "status",
+    "non_vacuity",
+    "attempts",
+    "carrier",
+    "source"
+  ]
+}
