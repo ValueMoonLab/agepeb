@@ -1,6 +1,10 @@
 {
-  "lean": "unknown",
-  "mathlib_commit": "unknown",
-  "fc_commit": "unknown",
-  "axiom_whitelist": ["propext", "Classical.choice", "Quot.sound"]
+  "lean": "4.33.1",
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "fc_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "axiom_whitelist": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
 }

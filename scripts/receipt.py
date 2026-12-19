@@ -21,18 +21,37 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def _toolchain_json_path(toolchain_from):
+    if not toolchain_from:
+        return None
+    if os.path.isfile(toolchain_from):
+        return toolchain_from
+    cand = os.path.join(toolchain_from, "data", "toolchain.json")
+    return cand if os.path.isfile(cand) else None
+
+
+def _normalize_lean(text):
+    """'Lean (version 4.33.1, ...)' -> '4.33.1'; 'leanprover/lean4:v4.33.1' -> '4.33.1'."""
+    m = re.search(r"version\s+([0-9][^\s,)]*)", text or "")
+    if m:
+        return m.group(1)
+    m = re.search(r":v?([0-9][^\s]*)", text or "")
+    if m:
+        return m.group(1)
+    return (text or "").strip()
+
+
 def gather_toolchain(toolchain_from=None):
     """Collect toolchain info: lean version, mathlib/fc commits, checker sha256."""
     lean_ver = "unknown"
-    if toolchain_from:
-        tc_path = os.path.join(toolchain_from, "data", "toolchain.json")
-        if os.path.isfile(tc_path):
-            try:
-                with open(tc_path, "r", encoding="utf-8") as f:
-                    tc = json.load(f)
-                lean_ver = tc.get("lean", "unknown")
-            except Exception:
-                pass
+    tc_path = _toolchain_json_path(toolchain_from)
+    if tc_path:
+        try:
+            with open(tc_path, "r", encoding="utf-8") as f:
+                tc = json.load(f)
+            lean_ver = tc.get("lean", "unknown")
+        except Exception:
+            pass
     if lean_ver == "unknown":
         try:
             result = subprocess.run(["lean", "--version"], capture_output=True, text=True, timeout=10)
@@ -40,19 +59,18 @@ def gather_toolchain(toolchain_from=None):
                 lean_ver = result.stdout.strip().split("\n")[0].strip()
         except Exception:
             pass
+    lean_ver = _normalize_lean(lean_ver)
 
     mathlib_commit = "unknown"
     fc_commit = "unknown"
-    if toolchain_from:
-        tc_path = os.path.join(toolchain_from, "data", "toolchain.json")
-        if os.path.isfile(tc_path):
-            try:
-                with open(tc_path, "r", encoding="utf-8") as f:
-                    tc = json.load(f)
-                mathlib_commit = tc.get("mathlib_commit", "unknown")
-                fc_commit = tc.get("fc_commit", "unknown")
-            except Exception:
-                pass
+    if tc_path:
+        try:
+            with open(tc_path, "r", encoding="utf-8") as f:
+                tc = json.load(f)
+            mathlib_commit = tc.get("mathlib_commit", "unknown")
+            fc_commit = tc.get("fc_commit", "unknown")
+        except Exception:
+            pass
 
     checker_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check.sh")
     checker_sha256 = "unknown"
@@ -125,8 +143,6 @@ def cmd_make(args):
         tokens["total"] = opts.tokens_total
     if tokens:
         receipt["tokens"] = tokens
-    else:
-        receipt["tokens"] = None
 
     if opts.env_digest:
         receipt["env_digest"] = opts.env_digest

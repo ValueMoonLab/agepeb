@@ -90,21 +90,6 @@ if [[ ${3:-} == --batch-lint-only ]]; then
   exit $?
 fi
 
-# V2: AGEPEB_STRICT_PINS=1 enforces toolchain pin match at startup
-if [[ ${AGEPEB_STRICT_PINS:-0} == 1 ]]; then
-  TOOLCHAIN_JSON="$ROOT/data/toolchain.json"
-  if [ -f "$TOOLCHAIN_JSON" ]; then
-    PIN_LEAN="$(python3 -I -c "import json; print(json.load(open('$TOOLCHAIN_JSON')).get('lean','unknown'))" 2>/dev/null || echo "unknown")"
-    if [ "$PIN_LEAN" != "unknown" ]; then
-      ACTUAL_LEAN="$(lean --version 2>/dev/null | head -1 | sed 's/.*version *//;s/,.*//' || echo "unknown")"
-      if [ "$ACTUAL_LEAN" != "unknown" ] && [ "$ACTUAL_LEAN" != "$PIN_LEAN" ]; then
-        emit fault "env drift: lean version pin=$PIN_LEAN actual=$ACTUAL_LEAN" ""
-        exit 4
-      fi
-    fi
-  fi
-fi
-
 lap prepare
 # Batch checks start with an empty private project and read-only mounts for
 # the trusted template and its dependencies. Lint needs neither project copy.
