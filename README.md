@@ -16,7 +16,28 @@
 
 仓库内容：命令行入口 `scripts/agepeb`（doctor / check / submit / new / dag）、claim 申报 schema 与随包台账 `data/`、硬件门槛 `docs/hardware.md`，以及生产级机检器与驱动环 `scripts/check.sh`、`scripts/solve.sh`（真实长跑作业打磨，防线说明见 [docs/architecture.md](docs/architecture.md)；样例判例三连跑复验见 [examples/verdicts.md](examples/verdicts.md)）。
 
-**版本**：v0（2026-12-11）为首次公开提交，v1（2026-12-13）为实测基线——下列数字全部可由随包 `data/pool_cum.jsonl` 逐行复算。
+
+**版本**：v0（2026-12-11）为首次公开提交，v1（2026-12-13）为实测基线——下列数字全部可由随包 `data/pool_cum.jsonl` 逐行复算。v2（2026-12-19）新增 receipt/verify、非 Lean 节点契约、离线模式与环境漂移检测。
+
+### V2 速览
+
+```bash
+# 证据回执
+python3 scripts/receipt.py make --claim-id X --node-kind proof --verdict accepted --input proof.lean --out receipt.json
+python3 scripts/receipt.py verify receipt.json --input proof.lean --no-run --json
+
+# 非 Lean 节点契约（data / experiment / literature）
+python3 scripts/node_verify.py examples/nodes/data_sample.json --json
+
+# 离线模式
+AGEPEB_OFFLINE=1 ./scripts/agepeb doctor
+
+# 难度/成本报表
+python3 scripts/ledger_report.py data/pool_cum.jsonl
+```
+
+详见 [docs/v2.md](docs/v2.md)。
+
 
 ## R4 实测（2026-12-13 21:00，NAS 同约束机检口径）
 

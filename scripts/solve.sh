@@ -12,6 +12,10 @@
 #     TASKS_FILE=/path/to/tasks.txt MAX_ROUNDS=2 scripts/solve.sh
 #   tasks.txt 每行: <ID>|<PROMPT_FILE>|<FC_SRC_LEAN>
 set -u
+# V2: AGEPEB_OFFLINE=1 skips network/mirror probe branches
+if [[ ${AGEPEB_OFFLINE:-0} == 1 ]]; then
+  log "offline=1"
+fi
 
 NAS_HOST="${NAS_HOST:-<YOU>@<NAS_HOST>}"
 NAS_ROOT="${NAS_ROOT:-<NAS_ROOT>}"

@@ -30,3 +30,14 @@ The next round reads `$LOGDIR/drafts/<id>.feedback.txt` for rejected attempts, f
 - `ssh`/`scp` between the drafting machine and the checker host.
 
 Do not rebuild the Mathlib cache on the checker host by default; `OMA_SKIP_BUILD_IF_FRESH=1` (the script's default) fingerprints the build inputs and skips replay-only builds.
+
+## V2: receipt & independent re-verification
+
+V2 adds an evidence layer on top of the four-layer loop. Every accepted proof, data node, experiment, or literature reference can now produce a signed receipt (`scripts/receipt.py make`) that captures:
+
+- the sha256 of the input artifact
+- the toolchain state (Lean version, mathlib commit, checker sha256)
+- the declared axioms
+- token and attempt counts
+
+Anyone with the receipt and the input file can independently re-verify (`scripts/receipt.py verify`) without trusting the original runner. The verify step checks structural validity (JSON Schema), digest match, axiom whitelist, and environment pin drift. Non-Lean nodes (data, experiment, literature) get deterministic offline contracts (`scripts/node_verify.py`). Offline mode (`AGEPEB_OFFLINE=1`) guarantees no network calls during verification.

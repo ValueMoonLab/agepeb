@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://qora.local/release_v2/schema/receipt.schema.json",
+  "title": "AGEPEB v2 receipt (evidence receipt)",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "receipt_version": {
+      "type": "string",
+      "const": "1"
+    },
+    "claim_id": {
+      "type": "string"
+    },
+    "node_kind": {
+      "type": "string",
+      "enum": ["proof", "data", "experiment", "literature"]
+    },
+    "created_utc": {
+      "type": "string"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["accepted", "rejected", "fault"]
+    },
+    "input_digest": {
+      "type": "string"
+    },
+    "statement_sha256": {
+      "type": "string"
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "lean": {
+          "type": "string"
+        },
+        "mathlib_commit": {
+          "type": "string"
+        },
+        "fc_commit": {
+          "type": "string"
+        },
+        "checker_sha256": {
+          "type": "string"
+        }
+      }
+    },
+    "axioms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "attempts": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "draft": {
+          "type": ["integer", "null"]
+        },
+        "check": {
+          "type": ["integer", "null"]
+        },
+        "total": {
+          "type": ["integer", "null"]
+        }
+      }
+    },
+    "env_digest": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "receipt_version",
+    "claim_id",
+    "node_kind",
+    "created_utc",
+    "verdict",
+    "input_digest",
+    "toolchain"
+  ]
+}

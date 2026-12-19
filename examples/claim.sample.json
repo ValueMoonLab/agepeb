@@ -1,0 +1,13 @@
+{
+  "id": "sample-001",
+  "lean_statement": "example (a b : Nat) : a + b = b + a := by\n  omega",
+  "file": "proofs/sample-001.lean",
+  "status": {
+    "compile": "pass",
+    "axioms": []
+  },
+  "non_vacuity": "commutativity of natural addition, omega-closed",
+  "attempts": 1,
+  "carrier": "omega",
+  "source": "synthetic-sample"
+}

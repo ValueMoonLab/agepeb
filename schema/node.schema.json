@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://qora.local/release_v2/schema/node.schema.json",
+  "title": "AGEPEB v2 non-Lean node claim",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "node_kind": {
+      "type": "string",
+      "enum": ["data", "experiment", "literature"]
+    },
+    "id": {
+      "type": "string"
+    },
+    "ensures": {
+      "type": "object"
+    },
+    "artifact": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "node_kind",
+    "id",
+    "ensures",
+    "artifact",
+    "source"
+  ]
+}

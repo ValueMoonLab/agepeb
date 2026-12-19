@@ -3,6 +3,14 @@
 # Usage: tools/check.sh proofs/<id>.lean [verdict.json]
 # Needs OMA_FC = a formal-conjectures checkout at the commit in data/catalog.json, with the Mathlib cache.
 set -uo pipefail
+# V2: AGEPEB_OFFLINE=1 blocks any download attempt
+if [[ ${AGEPEB_OFFLINE:-0} == 1 ]]; then
+  if command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1; then
+    echo "AGEPEB_OFFLINE=1: network tools blocked; refusing to run" >&2
+    exit 9
+  fi
+fi
+
 # OMA_NO_LOCAL_CHECKS=1: the runner's own switch (its .env or service environment): no Lean check here, ever.
 if [[ ${OMA_NO_LOCAL_CHECKS:-0} != 0 ]]; then
   echo "OMA_NO_LOCAL_CHECKS=1: tools/check.sh refuses to start: no Lean check on this runner" >&2; exit 9
@@ -72,6 +80,22 @@ if [[ ${3:-} == --batch-lint-only ]]; then
   printf '%s\n' "$LINT" > "$OUT"
   exit $?
 fi
+
+# V2: AGEPEB_STRICT_PINS=1 enforces toolchain pin match at startup
+if [[ ${AGEPEB_STRICT_PINS:-0} == 1 ]]; then
+  TOOLCHAIN_JSON="$ROOT/data/toolchain.json"
+  if [ -f "$TOOLCHAIN_JSON" ]; then
+    PIN_LEAN="$(python3 -I -c "import json; print(json.load(open('$TOOLCHAIN_JSON')).get('lean','unknown'))" 2>/dev/null || echo "unknown")"
+    if [ "$PIN_LEAN" != "unknown" ]; then
+      ACTUAL_LEAN="$(lean --version 2>/dev/null | head -1 | sed 's/.*version *//;s/,.*//' || echo "unknown")"
+      if [ "$ACTUAL_LEAN" != "unknown" ] && [ "$ACTUAL_LEAN" != "$PIN_LEAN" ]; then
+        emit fault "env drift: lean version pin=$PIN_LEAN actual=$ACTUAL_LEAN" ""
+        exit 4
+      fi
+    fi
+  fi
+fi
+
 lap prepare
 # Batch checks start with an empty private project and read-only mounts for
 # the trusted template and its dependencies. Lint needs neither project copy.
@@ -163,7 +187,9 @@ if [ "$MODULE" != "Mathlib" ]; then
   BUILD_DONE=0
   if [ "${OMA_SKIP_BUILD_IF_FRESH:-0}" = 1 ]; then
     OLEAN=".lake/build/lib/lean/${MODULE//./\/}.olean"
-    STAMP="$ROOT/.oma_build_cache/$(printf %s "$MODULE" | sha256sum | cut -c1-16).stamp"
+    LEAN_TOOLCHAIN_ID="${LEAN_TOOLCHAIN_ID:-unknown}"
+    MATHLIB_REV="${MATHLIB_REV:-unknown}"
+    STAMP="$ROOT/.oma_build_cache/$(printf '%s|%s|%s' "$LEAN_TOOLCHAIN_ID" "$MATHLIB_REV" "$MODULE" | sha256sum | cut -c1-16).stamp"
     FP="$(oma_build_fingerprint)"
     if [ -f "$OLEAN" ] && [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$FP" ]; then
       BUILD_DONE=1

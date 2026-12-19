@@ -1,0 +1,6 @@
+{
+  "lean": "unknown",
+  "mathlib_commit": "unknown",
+  "fc_commit": "unknown",
+  "axiom_whitelist": ["propext", "Classical.choice", "Quot.sound"]
+}

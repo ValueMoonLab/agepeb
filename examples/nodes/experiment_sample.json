@@ -1,0 +1,11 @@
+{
+  "node_kind": "experiment",
+  "id": "demo-exp-001",
+  "artifact": "fixtures/exp_output.txt",
+  "ensures": {
+    "output_sha256": "80cc362bdce8cbf5478812f5565f7ae9275e153ba8aa2dcd335ee0bb1f71fa4b",
+    "seed": 42,
+    "env_digest": "sha256:feedbeef"
+  },
+  "source": "synthetic demo experiment"
+}

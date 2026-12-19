@@ -1,0 +1,10 @@
+{
+  "node_kind": "data",
+  "id": "demo-dataset-001",
+  "artifact": "fixtures/data_sample.csv",
+  "ensures": {
+    "schema_hash": "sha256:82890eb11ea68f1bc37650c4367df131719bd84a59493bbabd2097f410e9da67",
+    "min_rows": 2
+  },
+  "source": "synthetic demo data"
+}

@@ -1,0 +1,10 @@
+{
+  "node_kind": "literature",
+  "id": "demo-lit-001",
+  "artifact": "fixtures/ref.txt",
+  "ensures": {
+    "id_kind": "arxiv",
+    "identifier": "2301.00001"
+  },
+  "source": "synthetic demo literature reference"
+}

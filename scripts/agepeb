@@ -11,9 +11,10 @@ SCHEMA_DIR="${SCRIPT_DIR}/../schema"
 usage() {
   printf '%s\n' \
     "usage:" \
-    "  $(basename "$0") doctor                 # JSON probe (verdict pass|fail)" \
-    "  $(basename "$0") check <file.lean> [pkg]  # lake env lean, rc passthrough" \
-    "  $(basename "$0") submit <claim.json> [out]  # validate, write formalization.yaml" >&2
+    "  $(basename "$0") doctor [--offline]         # JSON probe (verdict pass|fail)" \
+    "  $(basename "$0") check <file.lean> [pkg]    # lake env lean, rc passthrough" \
+    "  $(basename "$0") submit <claim.json> [out]  # validate, write formalization.yaml" \
+    "  $(basename "$0") verify <receipt.json>      # verify a receipt" >&2
   exit 2
 }
 
@@ -33,6 +34,10 @@ json_escape() {
 }
 
 cmd_doctor() {
+  local offline_mode=false
+  if [[ "${1:-}" == "--offline" ]] || [[ "${AGEPEB_OFFLINE:-0}" == "1" ]]; then
+    offline_mode=true
+  fi
   lake_found=false
   lake_path="unknown"
   if command -v lake >/dev/null 2>&1; then
@@ -68,7 +73,9 @@ cmd_doctor() {
   fi
 
   net="unknown"
-  if command -v curl >/dev/null 2>&1; then
+  if [ "$offline_mode" = true ]; then
+    net="offline"
+  elif command -v curl >/dev/null 2>&1; then
     if curl -m 5 -fsS -o /dev/null 'https://github.com' >/dev/null 2>&1; then
       net="overseas"
     elif curl -m 5 -fsS -o /dev/null 'https://ghfast.top' >/dev/null 2>&1; then
@@ -103,6 +110,22 @@ cmd_check() {
   lake env lean "$lean_file"
   local rc=$?
   set -e
+  exit "$rc"
+}
+
+cmd_verify() {
+  [ $# -ge 1 ] || usage
+  local receipt="$1"
+  shift
+  local extra_args=("$@")
+
+  local verify_script="${SCRIPT_DIR}/receipt.py"
+  if [ ! -f "$verify_script" ]; then
+    die "verify: receipt.py not found at $verify_script"
+  fi
+
+  python3 "$verify_script" verify "$receipt" "${extra_args[@]}"
+  local rc=$?
   exit "$rc"
 }
 
@@ -146,7 +169,8 @@ PY
 
 case "${1:-}" in
   doctor)
-    cmd_doctor
+    shift
+    cmd_doctor "$@"
     exit $?
     ;;
   check)
@@ -156,6 +180,10 @@ case "${1:-}" in
   submit)
     shift
     cmd_submit "$@"
+    ;;
+  verify)
+    shift
+    cmd_verify "$@"
     ;;
   *)
     usage
