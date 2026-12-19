@@ -14,7 +14,8 @@
 set -u
 # V2: AGEPEB_OFFLINE=1 skips network/mirror probe branches
 if [[ ${AGEPEB_OFFLINE:-0} == 1 ]]; then
-  log "offline=1"
+  echo "AGEPEB_OFFLINE=1: solve.sh does not support remote machine checking in offline mode" >&2
+  exit 9
 fi
 
 NAS_HOST="${NAS_HOST:-<YOU>@<NAS_HOST>}"

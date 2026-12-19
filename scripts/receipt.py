@@ -4,6 +4,7 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -155,36 +156,38 @@ def load_pins(pins_path=None):
 
 
 def validate_receipt_schema(receipt_path, schema_dir):
-    """Run validate.py against receipt.schema.json, return (ok, errors_text)."""
-    validate_py = os.path.join(schema_dir, "validate.py")
-    schema_path = os.path.join(schema_dir, "receipt.schema.json")
-    if not os.path.isfile(validate_py) or not os.path.isfile(schema_path):
-        return False, "validate.py or receipt.schema.json not found"
+    """Run schema/validate.py against the receipt. Returns (ok, err_text)."""
+    validator = os.path.join(schema_dir, "validate.py")
+    receipt_schema = os.path.join(schema_dir, "receipt.schema.json")
+    if not os.path.isfile(validator) or not os.path.isfile(receipt_schema):
+        return False, "schema validator not found"
     try:
         result = subprocess.run(
-            [sys.executable, validate_py, schema_path, receipt_path],
+            ["python3", validator, receipt_schema, receipt_path],
             capture_output=True, text=True, timeout=30
         )
-        if result.returncode != 0:
-            return False, result.stderr.strip() or result.stdout.strip()
-        return True, ""
+        if result.returncode == 0:
+            return True, ""
+        else:
+            return False, result.stderr.strip() or "schema validation failed"
     except Exception as e:
-        return False, str(e)
+        return False, "schema validation error: {}".format(e)
 
 
 def cmd_verify(args):
-    """python3 scripts/receipt.py verify <receipt.json> ..."""
+    """python3 scripts/receipt.py verify <receipt.json> [--input <file>] [--no-run] [--json] [--pins <file>] [--statement <file>]"""
     import argparse
     parser = argparse.ArgumentParser(prog="receipt verify")
-    parser.add_argument("receipt_path")
-    parser.add_argument("--input", default=None, help="input file for digest check")
+    parser.add_argument("receipt")
+    parser.add_argument("--input", default=None)
     parser.add_argument("--no-run", action="store_true")
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--pins", default=None, help="path to toolchain pins JSON")
+    parser.add_argument("--pins", default=None)
+    parser.add_argument("--statement", default=None)
 
     opts = parser.parse_args(args)
 
-    receipt_path = opts.receipt_path
+    receipt_path = opts.receipt
     if not os.path.isfile(receipt_path):
         result = {"status": "fault", "reason": "receipt file not found: {}".format(receipt_path)}
         output_result(result, opts.json)
@@ -215,8 +218,14 @@ def cmd_verify(args):
         output_result(result, opts.json)
         return 1
 
-    # Digest check
+    # Validate input_digest format: must be 64 hex chars
     input_digest = receipt.get("input_digest", "")
+    if not re.match(r'^[0-9a-f]{64}$', input_digest):
+        result = {"status": "fault", "reason": "input_digest is not a valid sha256 hex digest"}
+        output_result(result, opts.json)
+        return 2
+
+    # Resolve input path
     input_path = opts.input
     if input_path is None:
         # Try same dir as receipt, same basename without .json
@@ -225,21 +234,44 @@ def cmd_verify(args):
         if os.path.isfile(candidate):
             input_path = candidate
 
-    if input_path and os.path.isfile(input_path):
-        actual_digest = sha256_file(input_path)
-        if actual_digest != input_digest:
-            result = {"status": "fault", "reason": "input_digest mismatch: expected {} got {}".format(input_digest, actual_digest)}
-            output_result(result, opts.json)
-            return 2
-    elif input_path:
-        result = {"status": "fault", "reason": "input file not found: {}".format(input_path)}
+    if input_path is None or not os.path.isfile(input_path):
+        result = {"status": "fault", "reason": "input file required for digest verification"}
         output_result(result, opts.json)
         return 2
 
-    # Axiom whitelist check
+    actual_digest = sha256_file(input_path)
+    if actual_digest != input_digest:
+        result = {"status": "fault", "reason": "input_digest mismatch: expected {} got {}".format(input_digest, actual_digest)}
+        output_result(result, opts.json)
+        return 2
+
+    # H2d: statement_sha256 check for proof nodes
+    node_kind = receipt.get("node_kind", "")
+    if node_kind == "proof":
+        stmt_sha = receipt.get("statement_sha256", "")
+        if not re.match(r'^[0-9a-f]{64}$', stmt_sha):
+            result = {"status": "fault", "reason": "statement_sha256 is required for proof nodes and must be a 64-char hex digest"}
+            output_result(result, opts.json)
+            return 2
+        if opts.statement:
+            if not os.path.isfile(opts.statement):
+                result = {"status": "fault", "reason": "statement file not found: {}".format(opts.statement)}
+                output_result(result, opts.json)
+                return 2
+            actual_stmt_sha = sha256_file(opts.statement)
+            if actual_stmt_sha != stmt_sha:
+                result = {"status": "fault", "reason": "statement_sha256 mismatch: expected {} got {}".format(stmt_sha, actual_stmt_sha)}
+                output_result(result, opts.json)
+                return 2
+
+    # H2a: Axiom whitelist check; proof nodes must have non-empty axioms
     allowed_axioms = {"propext", "Classical.choice", "Quot.sound"}
     axioms = receipt.get("axioms", [])
     if isinstance(axioms, list):
+        if node_kind == "proof" and len(axioms) == 0:
+            result = {"status": "axiom_violation", "reason": "proof node must have a non-empty axioms array"}
+            output_result(result, opts.json)
+            return 3
         bad = [a for a in axioms if a not in allowed_axioms]
         if bad:
             result = {"status": "axiom_violation", "reason": "forbidden axioms: {}".format(", ".join(bad))}
@@ -250,9 +282,20 @@ def cmd_verify(args):
         output_result(result, opts.json)
         return 3
 
+    # H2c: checker_sha256 drift check
+    toolchain = receipt.get("toolchain", {})
+    receipt_checker_sha = toolchain.get("checker_sha256", "unknown")
+    checker_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check.sh")
+    current_checker_sha = "unknown"
+    if os.path.isfile(checker_path):
+        current_checker_sha = sha256_file(checker_path)
+    if receipt_checker_sha == "unknown" or receipt_checker_sha != current_checker_sha:
+        result = {"status": "env_drift", "reason": "checker_sha256 mismatch: receipt has {}, current is {}".format(receipt_checker_sha, current_checker_sha)}
+        output_result(result, opts.json)
+        return 4
+
     # Env pin drift check
     pins = load_pins(opts.pins)
-    toolchain = receipt.get("toolchain", {})
     for key in ("lean", "mathlib_commit", "fc_commit"):
         pin_val = pins.get(key, "unknown")
         if pin_val and pin_val != "unknown":
@@ -262,10 +305,10 @@ def cmd_verify(args):
                 output_result(result, opts.json)
                 return 4
 
-    # Rerun check
+    # C2: Rerun check (live mode) — actually run check.sh
     rerun_info = {}
     if not opts.no_run:
-        checker_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check.sh")
+        checker_sh = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check.sh")
         lean_available = False
         try:
             result_check = subprocess.run(["which", "lean"], capture_output=True, text=True, timeout=5)
@@ -274,16 +317,72 @@ def cmd_verify(args):
         except Exception:
             pass
 
-        if lean_available:
-            # Would run check.sh here but that's a complex external call
-            # For now, just note we'd run it
-            rerun_info["rerun"] = "attempted"
-        else:
-            result = {"status": "fault", "reason": "lean not available, rerun with --no-run", "verify_mode": "static"}
+        if not lean_available:
+            result = {"status": "fault", "reason": "lean not available; rerun with --no-run for static verification", "verify_mode": "static"}
             output_result(result, opts.json)
             return 2
 
-    result = {"status": "ok", "verify_mode": "static" if opts.no_run else "live", "verdict": verdict}
+        # Actually run check.sh with a temporary verdict file
+        import tempfile
+        tmp_verdict = None
+        try:
+            fd, tmp_verdict = tempfile.mkstemp(suffix=".json", prefix="agepeb_verify_")
+            os.close(fd)
+            run_result = subprocess.run(
+                ["bash", checker_sh, input_path, tmp_verdict],
+                capture_output=True, text=True, timeout=1800
+            )
+            run_rc = run_result.returncode
+
+            if run_rc != 0 and not os.path.isfile(tmp_verdict):
+                result = {"status": "fault", "reason": "check.sh failed (rc={}) and produced no verdict file".format(run_rc)}
+                output_result(result, opts.json)
+                return 2
+
+            if not os.path.isfile(tmp_verdict):
+                result = {"status": "fault", "reason": "check.sh produced no verdict file"}
+                output_result(result, opts.json)
+                return 2
+
+            with open(tmp_verdict, "r", encoding="utf-8") as f:
+                verdict_json = json.load(f)
+
+            live_verdict = verdict_json.get("verdict", "")
+            if live_verdict != receipt.get("verdict", ""):
+                result = {"status": "rejected", "reason": "live verdict {} does not match receipt verdict {}".format(live_verdict, receipt.get("verdict"))}
+                output_result(result, opts.json)
+                return 1
+
+            # Check axioms consistency
+            live_axioms = verdict_json.get("axioms")
+            if live_axioms is not None:
+                receipt_axioms = set(receipt.get("axioms", []))
+                if set(live_axioms) != receipt_axioms:
+                    result = {"status": "axiom_violation", "reason": "live axioms {} differ from receipt axioms {}".format(sorted(live_axioms), sorted(receipt_axioms))}
+                    output_result(result, opts.json)
+                    return 3
+
+            rerun_info["rerun"] = "completed"
+            result = {"status": "ok", "verify_mode": "live", "verdict": verdict}
+            output_result(result, opts.json)
+            return 0
+
+        except subprocess.TimeoutExpired:
+            result = {"status": "fault", "reason": "check.sh timed out after 1800s"}
+            output_result(result, opts.json)
+            return 2
+        except Exception as e:
+            result = {"status": "fault", "reason": "check.sh execution error: {}".format(e)}
+            output_result(result, opts.json)
+            return 2
+        finally:
+            if tmp_verdict and os.path.isfile(tmp_verdict):
+                try:
+                    os.unlink(tmp_verdict)
+                except Exception:
+                    pass
+
+    result = {"status": "ok", "verify_mode": "static", "verdict": verdict}
     output_result(result, opts.json)
     return 0
 

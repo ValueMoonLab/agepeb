@@ -19,6 +19,20 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def safe_artifact_path(node_dir, artifact_rel):
+    """Resolve artifact path safely. Reject absolute paths, .. segments, and escapes."""
+    if os.path.isabs(artifact_rel):
+        return None, "artifact path must not be absolute"
+    if ".." in artifact_rel.split(os.sep):
+        return None, "artifact path must not contain .."
+    artifact_path = os.path.join(node_dir, artifact_rel)
+    artifact_real = os.path.realpath(artifact_path)
+    node_dir_real = os.path.realpath(node_dir)
+    if not artifact_real.startswith(node_dir_real + os.sep) and artifact_real != node_dir_real:
+        return None, "artifact path escapes node directory"
+    return artifact_real, None
+
+
 def count_rows(path, kind):
     """Count rows in a data file: csv lines-1, jsonl lines, json array length."""
     if kind == "csv":
@@ -40,7 +54,9 @@ def count_rows(path, kind):
 def verify_data(node, node_dir):
     ensures = node.get("ensures", {})
     artifact_rel = node.get("artifact", "")
-    artifact_path = os.path.join(node_dir, artifact_rel)
+    artifact_path, err = safe_artifact_path(node_dir, artifact_rel)
+    if err:
+        return False, err
 
     if not os.path.isfile(artifact_path):
         return False, "artifact not found: {}".format(artifact_rel)
@@ -77,7 +93,9 @@ def verify_data(node, node_dir):
 def verify_experiment(node, node_dir):
     ensures = node.get("ensures", {})
     artifact_rel = node.get("artifact", "")
-    artifact_path = os.path.join(node_dir, artifact_rel)
+    artifact_path, err = safe_artifact_path(node_dir, artifact_rel)
+    if err:
+        return False, err
 
     if not os.path.isfile(artifact_path):
         return False, "artifact not found: {}".format(artifact_rel)
@@ -86,7 +104,7 @@ def verify_experiment(node, node_dir):
     if output_sha256:
         actual = sha256_file(artifact_path)
         if actual != output_sha256:
-            return False, "output_sha256 mismatch: expected {} got {}".format(expected, actual)
+            return False, "output_sha256 mismatch: expected {} got {}".format(output_sha256, actual)
 
     seed = ensures.get("seed")
     if seed is None:

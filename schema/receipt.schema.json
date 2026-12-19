@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://qora.local/release_v2/schema/receipt.schema.json",
+  "$id": "https://github.com/ValueMoonLab/agepeb/blob/main/schema/receipt.schema.json",
   "title": "AGEPEB v2 receipt (evidence receipt)",
   "type": "object",
   "additionalProperties": true,
@@ -14,14 +14,23 @@
     },
     "node_kind": {
       "type": "string",
-      "enum": ["proof", "data", "experiment", "literature"]
+      "enum": [
+        "proof",
+        "data",
+        "experiment",
+        "literature"
+      ]
     },
     "created_utc": {
       "type": "string"
     },
     "verdict": {
       "type": "string",
-      "enum": ["accepted", "rejected", "fault"]
+      "enum": [
+        "accepted",
+        "rejected",
+        "fault"
+      ]
     },
     "input_digest": {
       "type": "string"
@@ -54,7 +63,10 @@
       }
     },
     "attempts": {
-      "type": ["integer", "null"],
+      "type": [
+        "integer",
+        "null"
+      ],
       "minimum": 0
     },
     "tokens": {
@@ -62,13 +74,22 @@
       "additionalProperties": true,
       "properties": {
         "draft": {
-          "type": ["integer", "null"]
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "check": {
-          "type": ["integer", "null"]
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "total": {
-          "type": ["integer", "null"]
+          "type": [
+            "integer",
+            "null"
+          ]
         }
       }
     },

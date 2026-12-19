@@ -44,6 +44,10 @@ def validate(instance, schema, path="$"):
         if instance not in schema["enum"]:
             errors.append("{}: value {!r} not in enum {}".format(path, instance, schema["enum"]))
 
+    if "const" in schema:
+        if instance != schema["const"]:
+            errors.append("{}: value {!r} does not match const {!r}".format(path, instance, schema["const"]))
+
     if "minimum" in schema and isinstance(instance, (int, float)) and not isinstance(instance, bool):
         if instance < schema["minimum"]:
             errors.append("{}: {} must be >= {}".format(path, instance, schema["minimum"]))
